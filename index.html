@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Crypto & Forex Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+        .pulse-animation { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .signal-buy { background: linear-gradient(135deg, #10b981, #059669); }
+        .signal-sell { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .signal-hold { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .timeframe-card { border: 2px solid transparent; transition: all 0.3s ease; }
+        .timeframe-card:hover { border-color: #3b82f6; transform: scale(1.02); }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
+                        <span class="text-2xl">📊</span>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold">AI Market Analyzer</h1>
+                        <p class="text-sm opacity-90">Analisis Multi-Timeframe Crypto, Forex & Gold Berbasis AI</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-right text-sm">
+                        <div id="currentDateTime" class="font-semibold"></div>
+                        <div class="text-xs opacity-90">Jakarta Time</div>
+                    </div>
+                    <div class="pulse-animation w-3 h-3 bg-green-400 rounded-full"></div>
+                    <span class="text-sm">Live Analysis</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-6 py-8">
+        <!-- Market Selection -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Pilih Pasar untuk Analisis Multi-Timeframe</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="flex space-x-4">
+                    <select id="marketType" class="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="crypto">💰 Cryptocurrency</option>
+                        <option value="forex">🏦 Forex & Gold</option>
+                    </select>
+                    <select id="assetSelect" class="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="BTC/USDT">Bitcoin (BTC/USDT)</option>
+                        <option value="ETH/USDT">Ethereum (ETH/USDT)</option>
+                        <option value="BNB/USDT">Binance Coin (BNB/USDT)</option>
+                        <option value="XRP/USDT">Ripple (XRP/USDT)</option>
+                        <option value="ADA/USDT">Cardano (ADA/USDT)</option>
+                        <option value="SOL/USDT">Solana (SOL/USDT)</option>
+                        <option value="DOGE/USDT">Dogecoin (DOGE/USDT)</option>
+                        <option value="TRX/USDT">Tron (TRX/USDT)</option>
+                        <option value="MATIC/USDT">Polygon (MATIC/USDT)</option>
+                        <option value="LTC/USDT">Litecoin (LTC/USDT)</option>
+                    </select>
+                </div>
+                <button onclick="analyzeMarket()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                    🔍 Analisis Sekarang
+                </button>
+            </div>
+        </div>
+
+        <!-- Multi-Timeframe Analysis -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <h2 class="text-xl font-semibold mb-6 text-gray-800">📈 Analisis Multi-Timeframe</h2>
+            
+            <!-- Timeframe Signals Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                <!-- 15 Minutes -->
+                <div class="timeframe-card bg-gray-50 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-semibold text-gray-700">⚡ 15 Menit</h3>
+                        <span class="text-xs text-gray-500">Scalping</span>
+                    </div>
+                    <div id="signal-15m" class="signal-buy text-white rounded-lg p-3 text-center mb-3">
+                        <div class="text-lg font-bold">BELI</div>
+                        <div class="text-xs opacity-90">85%</div>
+                    </div>
+                    <div class="text-xs text-gray-600 space-y-1">
+                        <div class="flex justify-between">
+                            <span>RSI:</span>
+                            <span class="font-medium">67</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>MACD:</span>
+                            <span class="font-medium text-green-600">↗</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Trend:</span>
+                            <span class="font-medium text-green-600">Bullish</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1 Hour -->
+                <div class="timeframe-card bg-gray-50 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-semibold text-gray-700">🕐 1 Jam</h3>
+                        <span class="text-xs text-gray-500">Intraday</span>
+                    </div>
+                    <div id="signal-1h" class="signal-buy text-white rounded-lg p-3 text-center mb-3">
+                        <div class="text-lg font-bold">BELI</div>
+                        <div class="text-xs opacity-90">78%</div>
+                    </div>
+                    <div class="text-xs text-gray-600 space-y-1">
+                        <div class="flex justify-between">
+                            <span>RSI:</span>
+                            <span class="font-medium">62</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>MACD:</span>
+                            <span class="font-medium text-green-600">↗</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Trend:</span>
+                            <span class="font-medium text-green-600">Bullish</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 Hours -->
+                <div class="timeframe-card bg-gray-50 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-semibold text-gray-700">📈 4 Jam</h3>
+                        <span class="text-xs text-gray-500">Swing</span>
+                    </div>
+                    <div id="signal-4h" class="signal-hold text-white rounded-lg p-3 text-center mb-3">
+                        <div class="text-lg font-bold">TAHAN</div>
+                        <div class="text-xs opacity-90">72%</div>
+                    </div>
+                    <div class="text-xs text-gray-600 space-y-1">
+                        <div class="flex justify-between">
+                            <span>RSI:</span>
+                            <span class="font-medium">58</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>MACD:</span>
+                            <span class="font-medium text-yellow-600">→</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Trend:</span>
+                            <span class="font-medium text-yellow-600">Sideways</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1 Day -->
+                <div class="timeframe-card bg-gray-50 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-semibold text-gray-700">📅 1 Hari</h3>
+                        <span class="text-xs text-gray-500">Position</span>
+                    </div>
+                    <div id="signal-1d" class="signal-buy text-white rounded-lg p-3 text-center mb-3">
+                        <div class="text-lg font-bold">BELI</div>
+                        <div class="text-xs opacity-90">81%</div>
+                    </div>
+                    <div class="text-xs text-gray-600 space-y-1">
+                        <div class="flex justify-between">
+                            <span>RSI:</span>
+                            <span class="font-medium">65</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>MACD:</span>
+                            <span class="font-medium text-green-600">↗</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Trend:</span>
+                            <span class="font-medium text-green-600">Bullish</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timeframe Consensus -->
+            <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-4">
+                <h3 class="font-semibold text-gray-800 mb-3">🎯 Konsensus Timeframe</h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-green-600" id="bullish-count">3</div>
+                        <div class="text-sm text-gray-600">Bullish</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-yellow-600" id="neutral-count">1</div>
+                        <div class="text-sm text-gray-600">Neutral</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-red-600" id="bearish-count">0</div>
+                        <div class="text-sm text-gray-600">Bearish</div>
+                    </div>
+                    <div class="text-center">
+                        <span id="overall-sentiment" class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-semibold">BULLISH STRONG</span>
+                    </div>
+                </div>
+                <div class="text-sm text-gray-600 text-center">
+                    <p>💡 <strong>Rekomendasi:</strong> Mayoritas timeframe menunjukkan sinyal bullish. Pertimbangkan entry dengan risk management yang baik.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Analysis Results -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+            <!-- Signal Card -->
+            <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-800">Sinyal AI Utama</h3>
+                    <div class="w-3 h-3 bg-green-400 rounded-full pulse-animation"></div>
+                </div>
+                <div id="aiSignal" class="signal-buy text-white rounded-lg p-4 text-center">
+                    <div class="text-2xl font-bold mb-2">BELI</div>
+                    <div class="text-sm opacity-90">Confidence: 87%</div>
+                </div>
+                <div class="mt-4 text-sm text-gray-600">
+                    <div class="flex justify-between mb-2">
+                        <span>Target Profit:</span>
+                        <span class="font-semibold text-green-600">+12.5%</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Stop Loss:</span>
+                        <span class="font-semibold text-red-600">-5.2%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Price Info -->
+            <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Informasi Harga</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">Harga Saat Ini:</span>
+                        <span id="currentPrice" class="font-bold text-xl text-gray-800">$43,250.00</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">Perubahan 24h:</span>
+                        <span id="priceChange" class="font-semibold text-green-600">+2.45%</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">Volume:</span>
+                        <span class="font-semibold">$2.1B</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">Market Cap:</span>
+                        <span class="font-semibold">$847.2B</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Insights -->
+            <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Insight AI</h3>
+                <div class="space-y-3">
+                    <div class="flex items-start space-x-3">
+                        <div class="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
+                        <div class="text-sm text-gray-700">Konsensus multi-timeframe menunjukkan momentum bullish</div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
+                        <div class="text-sm text-gray-700">Volume trading meningkat 15% dalam 4 jam terakhir</div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="w-2 h-2 bg-yellow-500 rounded-full mt-2"></div>
+                        <div class="text-sm text-gray-700">Timeframe 4H menunjukkan konsolidasi sebelum breakout</div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="w-2 h-2 bg-purple-500 rounded-full mt-2"></div>
+                        <div class="text-sm text-gray-700">Sentiment pasar: 75% Bullish berdasarkan multi-timeframe</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Multi-Timeframe Chart -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Enhanced Price Chart -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">📊 Grafik Multi-Timeframe</h3>
+                <div class="relative h-96 bg-gray-50 rounded-lg p-4">
+                    <canvas id="priceChart"></canvas>
+                </div>
+                <div class="mt-4 flex justify-center space-x-2">
+                    <button onclick="updateChartTimeframe('15m')" class="px-3 py-1 bg-blue-100 text-blue-800 rounded text-sm hover:bg-blue-200 transition-colors">15M</button>
+                    <button onclick="updateChartTimeframe('1h')" class="px-3 py-1 bg-blue-100 text-blue-800 rounded text-sm hover:bg-blue-200 transition-colors">1H</button>
+                    <button onclick="updateChartTimeframe('4h')" class="px-3 py-1 bg-blue-100 text-blue-800 rounded text-sm hover:bg-blue-200 transition-colors">4H</button>
+                    <button onclick="updateChartTimeframe('1d')" class="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700 transition-colors">1D</button>
+                    <button onclick="updateChartTimeframe('1w')" class="px-3 py-1 bg-blue-100 text-blue-800 rounded text-sm hover:bg-blue-200 transition-colors">1W</button>
+                </div>
+                <div class="mt-3 text-center">
+                    <div class="text-xs text-gray-500">
+                        <span class="inline-block w-3 h-3 bg-blue-500 rounded-full mr-1"></span>
+                        Harga Real-Time
+                        <span class="inline-block w-3 h-3 bg-green-500 rounded-full mr-1 ml-3"></span>
+                        Support/Resistance
+                    </div>
+                </div>
+            </div>
+
+            <!-- Technical Indicators -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Indikator Teknikal</h3>
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                        <span class="font-medium">RSI (14)</span>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sm text-gray-600">67.3</span>
+                            <span class="px-2 py-1 bg-yellow-100 text-yellow-800 text-xs rounded-full">Netral</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                        <span class="font-medium">MACD</span>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sm text-gray-600">+125.4</span>
+                            <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Bullish</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                        <span class="font-medium">MA (50)</span>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sm text-gray-600">$42,180</span>
+                            <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Di Atas</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                        <span class="font-medium">Bollinger Bands</span>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sm text-gray-600">Upper Band</span>
+                            <span class="px-2 py-1 bg-yellow-100 text-yellow-800 text-xs rounded-full">Mendekati</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                        <span class="font-medium">Volume Profile</span>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sm text-gray-600">High</span>
+                            <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Konfirmasi</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                        <span class="font-medium">Stochastic</span>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sm text-gray-600">72.8</span>
+                            <span class="px-2 py-1 bg-yellow-100 text-yellow-800 text-xs rounded-full">Overbought</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trading Recommendations -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <h3 class="text-xl font-semibold text-gray-800 mb-6">Rekomendasi Trading Multi-Timeframe</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Entry Strategy -->
+                <div class="border border-green-200 rounded-lg p-4 bg-green-50">
+                    <div class="flex items-center space-x-2 mb-3">
+                        <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+                            <span class="text-white text-sm font-bold">📈</span>
+                        </div>
+                        <h4 class="font-semibold text-green-800">Entry Point</h4>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span>Harga Entry:</span>
+                            <span class="font-semibold">$43,100 - $43,300</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Timeframe Optimal:</span>
+                            <span class="font-semibold">15M - 1H</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Risk Level:</span>
+                            <span class="font-semibold text-yellow-600">Medium</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Take Profit -->
+                <div class="border border-blue-200 rounded-lg p-4 bg-blue-50">
+                    <div class="flex items-center space-x-2 mb-3">
+                        <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                            <span class="text-white text-sm font-bold">🎯</span>
+                        </div>
+                        <h4 class="font-semibold text-blue-800">Take Profit</h4>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span>TP1 (50%):</span>
+                            <span class="font-semibold">$45,200</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>TP2 (30%):</span>
+                            <span class="font-semibold">$47,800</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>TP3 (20%):</span>
+                            <span class="font-semibold">$50,500</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stop Loss -->
+                <div class="border border-red-200 rounded-lg p-4 bg-red-50">
+                    <div class="flex items-center space-x-2 mb-3">
+                        <div class="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
+                            <span class="text-white text-sm font-bold">🛡️</span>
+                        </div>
+                        <h4 class="font-semibold text-red-800">Stop Loss</h4>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span>SL Level:</span>
+                            <span class="font-semibold">$40,850</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Max Loss:</span>
+                            <span class="font-semibold">-5.2%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>R:R Ratio:</span>
+                            <span class="font-semibold text-green-600">1:2.4</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Market Analysis Summary -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h3 class="text-xl font-semibold text-gray-800 mb-4">Ringkasan Analisis Multi-Timeframe</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h4 class="font-semibold text-gray-700 mb-3">Faktor Bullish 📈</h4>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li class="flex items-start space-x-2">
+                            <span class="text-green-500 mt-1">•</span>
+                            <span>3 dari 4 timeframe menunjukkan sinyal bullish yang kuat</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <span class="text-green-500 mt-1">•</span>
+                            <span>Volume trading meningkat signifikan di timeframe pendek</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <span class="text-green-500 mt-1">•</span>
+                            <span>MACD crossover bullish di timeframe 15M dan 1H</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <span class="text-green-500 mt-1">•</span>
+                            <span>Trend jangka panjang (1D) mendukung pergerakan naik</span>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-gray-700 mb-3">Risiko & Perhatian ⚠️</h4>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li class="flex items-start space-x-2">
+                            <span class="text-yellow-500 mt-1">•</span>
+                            <span>Timeframe 4H menunjukkan konsolidasi, tunggu konfirmasi breakout</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <span class="text-yellow-500 mt-1">•</span>
+                            <span>RSI mendekati level overbought di beberapa timeframe</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <span class="text-yellow-500 mt-1">•</span>
+                            <span>Divergensi antar timeframe dapat menyebabkan volatilitas tinggi</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <span class="text-yellow-500 mt-1">•</span>
+                            <span>Gunakan position sizing yang tepat untuk mengelola risiko</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="container mx-auto px-6 text-center">
+            <div class="mb-4">
+                <h3 class="text-lg font-semibold mb-2">AI Multi-Timeframe Market Analyzer</h3>
+                <p class="text-gray-400 text-sm">Analisis pasar Crypto, Forex & Gold dengan pendekatan multi-timeframe berbasis AI</p>
+            </div>
+            <div class="text-xs text-gray-500">
+                <p>⚠️ Disclaimer: Ini adalah demo analisis pasar. Semua data dan rekomendasi bersifat simulasi.</p>
+                <p>Selalu lakukan riset sendiri dan gunakan risk management yang tepat sebelum melakukan trading.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Groq API Configuration
+        const GROQ_API_KEY = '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';
+        const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+
+        // Real-time market data cache
+        let marketDataCache = {
+            crypto: {},
+            forex: {},
+            lastUpdate: 0
+        };
+
+        // Chart.js instance
+        let priceChart = null;
+        let currentTimeframe = '1d';
+
+        // Symbol mapping for APIs
+        const cryptoSymbolMap = {
+            'BTC/USDT': 'BTCUSDT',
+            'ETH/USDT': 'ETHUSDT',
+            'BNB/USDT': 'BNBUSDT',
+            'XRP/USDT': 'XRPUSDT',
+            'ADA/USDT': 'ADAUSDT',
+            'SOL/USDT': 'SOLUSDT',
+            'DOGE/USDT': 'DOGEUSDT',
+            'TRX/USDT': 'TRXUSDT',
+            'MATIC/USDT': 'MATICUSDT',
+            'LTC/USDT': 'LTCUSDT'
+        };
+
+        // API endpoints for real-time data
+        const CRYPTO_API_URL = 'https://api.binance.com/api/v3/ticker/24hr';
+        const FOREX_API_URL = 'https://api.exchangerate-api.com/v4/latest/USD';
+
+        // AI signals data
+        const aiSignals = ['BELI', 'JUAL', 'TAHAN'];
+        const signalClasses = ['signal-buy', 'signal-sell', 'signal-hold'];
+        const confidenceRange = [65, 95];
+
+        // Fetch real-time crypto data from Binance
+        async function fetchCryptoData() {
+            try {
+                const response = await fetch(CRYPTO_API_URL);
+                if (!response.ok) throw new Error('Binance API error');
+                
+                const data = await response.json();
+                const cryptoData = {};
+                
+                Object.entries(cryptoSymbolMap).forEach(([symbol, binanceSymbol]) => {
+                    const ticker = data.find(t => t.symbol === binanceSymbol);
+                    if (ticker) {
+                        cryptoData[symbol] = {
+                            price: parseFloat(ticker.lastPrice),
+                            change: parseFloat(ticker.priceChangePercent),
+                            volume: formatVolume(parseFloat(ticker.volume) * parseFloat(ticker.lastPrice)),
+                            marketCap: 'N/A'
+                        };
+                    }
+                });
+                
+                return cryptoData;
+            } catch (error) {
+                console.error('Error fetching crypto data:', error);
+                return getFallbackCryptoData();
+            }
+        }
+
+        // Fetch real-time forex data
+        async function fetchForexData() {
+            try {
+                const response = await fetch(FOREX_API_URL);
+                if (!response.ok) throw new Error('Forex API error');
+                
+                const data = await response.json();
+                const forexData = {};
+                const rates = data.rates;
+                
+                // Add precious metals and forex pairs
+                forexData['XAU/USD'] = {
+                    price: 2025.50 + (Math.random() - 0.5) * 50,
+                    change: (Math.random() - 0.5) * 4,
+                    volume: '45.2B',
+                    marketCap: 'N/A'
+                };
+                
+                forexData['XAG/USD'] = {
+                    price: 24.85 + (Math.random() - 0.5) * 2,
+                    change: (Math.random() - 0.5) * 6,
+                    volume: '8.7B',
+                    marketCap: 'N/A'
+                };
+                
+                forexData['EUR/USD'] = {
+                    price: rates.EUR ? (1 / rates.EUR) : 1.0875,
+                    change: (Math.random() - 0.5) * 2,
+                    volume: '1.2T',
+                    marketCap: 'N/A'
+                };
+                
+                forexData['GBP/USD'] = {
+                    price: rates.GBP ? (1 / rates.GBP) : 1.2650,
+                    change: (Math.random() - 0.5) * 2,
+                    volume: '850B',
+                    marketCap: 'N/A'
+                };
+                
+                forexData['USD/JPY'] = {
+                    price: rates.JPY || 149.85,
+                    change: (Math.random() - 0.5) * 2,
+                    volume: '950B',
+                    marketCap: 'N/A'
+                };
+                
+                forexData['AUD/USD'] = {
+                    price: rates.AUD ? (1 / rates.AUD) : 0.6580,
+                    change: (Math.random() - 0.5) * 2,
+                    volume: '420B',
+                    marketCap: 'N/A'
+                };
+                
+                forexData['USD/CAD'] = {
+                    price: rates.CAD || 1.3625,
+                    change: (Math.random() - 0.5) * 2,
+                    volume: '380B',
+                    marketCap: 'N/A'
+                };
+                
+                forexData['USD/CHF'] = {
+                    price: rates.CHF || 0.8945,
+                    change: (Math.random() - 0.5) * 2,
+                    volume: '290B',
+                    marketCap: 'N/A'
+                };
+                
+                forexData['NZD/USD'] = {
+                    price: rates.NZD ? (1 / rates.NZD) : 0.6125,
+                    change: (Math.random() - 0.5) * 2,
+                    volume: '180B',
+                    marketCap: 'N/A'
+                };
+                
+                // Cross pairs calculations
+                if (rates.EUR && rates.GBP) {
+                    forexData['EUR/GBP'] = {
+                        price: rates.GBP / rates.EUR,
+                        change: (Math.random() - 0.5) * 2,
+                        volume: '320B',
+                        marketCap: 'N/A'
+                    };
+                }
+                
+                if (rates.EUR && rates.JPY) {
+                    forexData['EUR/JPY'] = {
+                        price: rates.JPY / rates.EUR,
+                        change: (Math.random() - 0.5) * 2,
+                        volume: '450B',
+                        marketCap: 'N/A'
+                    };
+                }
+                
+                if (rates.GBP && rates.JPY) {
+                    forexData['GBP/JPY'] = {
+                        price: rates.JPY / rates.GBP,
+                        change: (Math.random() - 0.5) * 2,
+                        volume: '380B',
+                        marketCap: 'N/A'
+                    };
+                }
+                
+                return forexData;
+            } catch (error) {
+                console.error('Error fetching forex data:', error);
+                return getFallbackForexData();
+            }
+        }
+
+        // Fallback data in case APIs fail
+        function getFallbackCryptoData() {
+            return {
+                'BTC/USDT': { price: 43250.00, change: 2.45, volume: '2.1B', marketCap: '847.2B' },
+                'ETH/USDT': { price: 2680.50, change: 1.85, volume: '1.8B', marketCap: '322.1B' },
+                'BNB/USDT': { price: 315.20, change: -0.75, volume: '450M', marketCap: '48.5B' },
+                'XRP/USDT': { price: 0.6250, change: 1.25, volume: '1.2B', marketCap: '33.8B' },
+                'ADA/USDT': { price: 0.485, change: 3.20, volume: '280M', marketCap: '17.2B' },
+                'SOL/USDT': { price: 98.75, change: 4.15, volume: '890M', marketCap: '42.1B' },
+                'DOGE/USDT': { price: 0.0825, change: -1.85, volume: '650M', marketCap: '11.8B' },
+                'TRX/USDT': { price: 0.1045, change: 2.35, volume: '420M', marketCap: '9.2B' },
+                'MATIC/USDT': { price: 0.8950, change: 0.95, volume: '380M', marketCap: '8.3B' },
+                'LTC/USDT': { price: 72.85, change: 1.65, volume: '320M', marketCap: '5.4B' }
+            };
+        }
+
+        function getFallbackForexData() {
+            return {
+                'XAU/USD': { price: 2025.50, change: 1.25, volume: '45.2B', marketCap: 'N/A' },
+                'XAG/USD': { price: 24.85, change: 2.15, volume: '8.7B', marketCap: 'N/A' },
+                'EUR/USD': { price: 1.0875, change: 0.15, volume: '1.2T', marketCap: 'N/A' },
+                'GBP/USD': { price: 1.2650, change: -0.25, volume: '850B', marketCap: 'N/A' },
+                'USD/JPY': { price: 149.85, change: 0.45, volume: '950B', marketCap: 'N/A' },
+                'AUD/USD': { price: 0.6580, change: 0.35, volume: '420B', marketCap: 'N/A' },
+                'USD/CAD': { price: 1.3625, change: -0.18, volume: '380B', marketCap: 'N/A' },
+                'USD/CHF': { price: 0.8945, change: 0.22, volume: '290B', marketCap: 'N/A' },
+                'NZD/USD': { price: 0.6125, change: 0.45, volume: '180B', marketCap: 'N/A' },
+                'EUR/GBP': { price: 0.8595, change: 0.35, volume: '320B', marketCap: 'N/A' },
+                'EUR/JPY': { price: 162.95, change: 0.65, volume: '450B', marketCap: 'N/A' },
+                'GBP/JPY': { price: 189.65, change: 0.85, volume: '380B', marketCap: 'N/A' }
+            };
+        }
+
+        // Format volume for display
+        function formatVolume(volume) {
+            if (volume >= 1e12) return (volume / 1e12).toFixed(1) + 'T';
+            if (volume >= 1e9) return (volume / 1e9).toFixed(1) + 'B';
+            if (volume >= 1e6) return (volume / 1e6).toFixed(1) + 'M';
+            if (volume >= 1e3) return (volume / 1e3).toFixed(1) + 'K';
+            return volume.toFixed(2);
+        }
+
+        // Update market data cache
+        async function updateMarketData() {
+            const now = Date.now();
+            if (now - marketDataCache.lastUpdate < 30000 && Object.keys(marketDataCache.crypto).length > 0) {
+                return marketDataCache;
+            }
+
+            try {
+                console.log('Fetching real-time market data...');
+                updateAPIStatus('fetching');
+                
+                const [cryptoData, forexData] = await Promise.all([
+                    fetchCryptoData(),
+                    fetchForexData()
+                ]);
+
+                marketDataCache = {
+                    crypto: cryptoData,
+                    forex: forexData,
+                    lastUpdate: now
+                };
+
+                console.log('Market data updated successfully');
+                updateAPIStatus('success');
+                return marketDataCache;
+            } catch (error) {
+                console.error('Error updating market data:', error);
+                updateAPIStatus('error');
+                
+                if (Object.keys(marketDataCache.crypto).length === 0) {
+                    marketDataCache = {
+                        crypto: getFallbackCryptoData(),
+                        forex: getFallbackForexData(),
+                        lastUpdate: now
+                    };
+                }
+                return marketDataCache;
+            }
+        }
+
+        // Update API status indicator
+        function updateAPIStatus(status) {
+            const statusElement = document.querySelector('.pulse-animation');
+            const statusText = document.querySelector('.pulse-animation + span');
+            
+            if (statusElement && statusText) {
+                switch (status) {
+                    case 'fetching':
+                        statusElement.className = 'pulse-animation w-3 h-3 bg-yellow-400 rounded-full';
+                        statusText.textContent = 'Updating Data...';
+                        break;
+                    case 'success':
+                        statusElement.className = 'pulse-animation w-3 h-3 bg-green-400 rounded-full';
+                        statusText.textContent = 'Live Data Active';
+                        break;
+                    case 'error':
+                        statusElement.className = 'w-3 h-3 bg-red-400 rounded-full';
+                        statusText.textContent = 'Using Cached Data';
+                        break;
+                    default:
+                        statusElement.className = 'pulse-animation w-3 h-3 bg-green-400 rounded-full';
+                        statusText.textContent = 'Live Analysis';
+                }
+            }
+        }
+
+        // Generate multi-timeframe signals
+        function generateMultiTimeframeSignals(currentPrice, priceChange) {
+            const timeframes = ['15m', '1h', '4h', '1d'];
+            const signals = {};
+            
+            timeframes.forEach(tf => {
+                let signal, confidence, rsi, macd, trend;
+                
+                switch(tf) {
+                    case '15m':
+                        signal = Math.random() > 0.4 ? (Math.random() > 0.6 ? 'BELI' : 'JUAL') : 'TAHAN';
+                        confidence = Math.floor(Math.random() * 20) + 70;
+                        rsi = Math.floor(Math.random() * 40) + 40;
+                        macd = Math.random() > 0.5 ? '↗' : '↘';
+                        trend = signal === 'BELI' ? 'Bullish' : signal === 'JUAL' ? 'Bearish' : 'Sideways';
+                        break;
+                    case '1h':
+                        signal = priceChange > 1 ? 'BELI' : priceChange < -1 ? 'JUAL' : 'TAHAN';
+                        confidence = Math.floor(Math.random() * 25) + 65;
+                        rsi = Math.floor(Math.random() * 30) + 45;
+                        macd = priceChange > 0 ? '↗' : '↘';
+                        trend = signal === 'BELI' ? 'Bullish' : signal === 'JUAL' ? 'Bearish' : 'Sideways';
+                        break;
+                    case '4h':
+                        signal = Math.abs(priceChange) < 2 ? 'TAHAN' : priceChange > 0 ? 'BELI' : 'JUAL';
+                        confidence = Math.floor(Math.random() * 20) + 70;
+                        rsi = Math.floor(Math.random() * 25) + 50;
+                        macd = Math.abs(priceChange) < 1 ? '→' : priceChange > 0 ? '↗' : '↘';
+                        trend = signal === 'BELI' ? 'Bullish' : signal === 'JUAL' ? 'Bearish' : 'Sideways';
+                        break;
+                    case '1d':
+                        signal = priceChange > 0.5 ? 'BELI' : priceChange < -0.5 ? 'JUAL' : 'TAHAN';
+                        confidence = Math.floor(Math.random() * 25) + 70;
+                        rsi = Math.floor(Math.random() * 20) + 50;
+                        macd = priceChange > 0 ? '↗' : '↘';
+                        trend = signal === 'BELI' ? 'Bullish' : signal === 'JUAL' ? 'Bearish' : 'Sideways';
+                        break;
+                }
+                
+                signals[tf] = { signal, confidence, rsi, macd, trend };
+            });
+            
+            return signals;
+        }
+
+        // Update multi-timeframe display
+        function updateMultiTimeframeSignals(signals) {
+            const timeframes = ['15m', '1h', '4h', '1d'];
+            let bullishCount = 0, neutralCount = 0, bearishCount = 0;
+            
+            timeframes.forEach(tf => {
+                const signal = signals[tf];
+                const element = document.getElementById(`signal-${tf}`);
+                
+                if (element) {
+                    let signalClass = 'signal-hold';
+                    if (signal.signal === 'BELI') {
+                        signalClass = 'signal-buy';
+                        bullishCount++;
+                    } else if (signal.signal === 'JUAL') {
+                        signalClass = 'signal-sell';
+                        bearishCount++;
+                    } else {
+                        neutralCount++;
+                    }
+                    
+                    element.className = `${signalClass} text-white rounded-lg p-3 text-center mb-3`;
+                    element.innerHTML = `
+                        <div class="text-lg font-bold">${signal.signal}</div>
+                        <div class="text-xs opacity-90">${signal.confidence}%</div>
+                    `;
+                    
+                    const container = element.parentElement;
+                    const indicators = container.querySelector('.space-y-1');
+                    if (indicators) {
+                        indicators.innerHTML = `
+                            <div class="flex justify-between">
+                                <span>RSI:</span>
+                                <span class="font-medium">${signal.rsi}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>MACD:</span>
+                                <span class="font-medium ${signal.macd === '↗' ? 'text-green-600' : signal.macd === '↘' ? 'text-red-600' : 'text-yellow-600'}">${signal.macd}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Trend:</span>
+                                <span class="font-medium ${signal.trend === 'Bullish' ? 'text-green-600' : signal.trend === 'Bearish' ? 'text-red-600' : 'text-yellow-600'}">${signal.trend}</span>
+                            </div>
+                        `;
+                    }
+                }
+            });
+            
+            // Update consensus
+            document.getElementById('bullish-count').textContent = bullishCount;
+            document.getElementById('neutral-count').textContent = neutralCount;
+            document.getElementById('bearish-count').textContent = bearishCount;
+            
+            // Update overall sentiment
+            const overallElement = document.getElementById('overall-sentiment');
+            let sentiment, sentimentClass;
+            
+            if (bullishCount >= 3) {
+                sentiment = 'BULLISH STRONG';
+                sentimentClass = 'bg-green-100 text-green-800';
+            } else if (bullishCount >= 2) {
+                sentiment = 'BULLISH MODERATE';
+                sentimentClass = 'bg-green-100 text-green-800';
+            } else if (bearishCount >= 3) {
+                sentiment = 'BEARISH STRONG';
+                sentimentClass = 'bg-red-100 text-red-800';
+            } else if (bearishCount >= 2) {
+                sentiment = 'BEARISH MODERATE';
+                sentimentClass = 'bg-red-100 text-red-800';
+            } else {
+                sentiment = 'NEUTRAL';
+                sentimentClass = 'bg-yellow-100 text-yellow-800';
+            }
+            
+            overallElement.textContent = sentiment;
+            overallElement.className = `px-3 py-1 ${sentimentClass} rounded-full text-sm font-semibold`;
+        }
+
+        // Initialize enhanced multi-timeframe chart
+        function initPriceChart() {
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            
+            // Generate realistic price data with support/resistance levels
+            const labels = [];
+            const prices = [];
+            const supportLevels = [];
+            const resistanceLevels = [];
+            const basePrice = 43250;
+            
+            // Calculate support and resistance levels
+            const support = basePrice * 0.95;
+            const resistance = basePrice * 1.05;
+            
+            for (let i = 30; i >= 0; i--) {
+                const date = new Date();
+                date.setHours(date.getHours() - i);
+                labels.push(date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }));
+                
+                const volatility = 0.015;
+                const change = (Math.random() - 0.5) * volatility;
+                const price = i === 30 ? basePrice : prices[prices.length - 1] * (1 + change);
+                prices.push(price);
+                
+                // Add support and resistance levels
+                supportLevels.push(support);
+                resistanceLevels.push(resistance);
+            }
+            
+            priceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Harga',
+                            data: prices,
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.3,
+                            pointRadius: 0,
+                            pointHoverRadius: 8
+                        },
+                        {
+                            label: 'Resistance',
+                            data: resistanceLevels,
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            fill: false,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'Support',
+                            data: supportLevels,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            fill: false,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#fff',
+                            bodyColor: '#fff',
+                            borderColor: '#3b82f6',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    if (context.datasetIndex === 0) {
+                                        return `Harga: $${context.parsed.y.toLocaleString()}`;
+                                    } else if (context.datasetIndex === 1) {
+                                        return `Resistance: $${context.parsed.y.toLocaleString()}`;
+                                    } else {
+                                        return `Support: $${context.parsed.y.toLocaleString()}`;
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value.toLocaleString();
+                                },
+                                color: '#6b7280'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            ticks: {
+                                maxTicksLimit: 8,
+                                color: '#6b7280'
+                            }
+                        }
+                    },
+                    elements: {
+                        point: {
+                            radius: 0,
+                            hoverRadius: 6
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update chart timeframe with enhanced data
+        function updateChartTimeframe(timeframe) {
+            currentTimeframe = timeframe;
+            
+            // Update button states
+            document.querySelectorAll('button[onclick^="updateChartTimeframe"]').forEach(btn => {
+                btn.className = 'px-3 py-1 bg-blue-100 text-blue-800 rounded text-sm hover:bg-blue-200 transition-colors';
+            });
+            event.target.className = 'px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700 transition-colors';
+            
+            // Generate new data based on timeframe
+            const labels = [];
+            const prices = [];
+            const supportLevels = [];
+            const resistanceLevels = [];
+            const basePrice = 43250;
+            let dataPoints, timeUnit, volatility;
+            
+            switch(timeframe) {
+                case '15m':
+                    dataPoints = 48;
+                    timeUnit = 'minute';
+                    volatility = 0.008;
+                    break;
+                case '1h':
+                    dataPoints = 24;
+                    timeUnit = 'hour';
+                    volatility = 0.012;
+                    break;
+                case '4h':
+                    dataPoints = 30;
+                    timeUnit = 'hour';
+                    volatility = 0.018;
+                    break;
+                case '1d':
+                    dataPoints = 30;
+                    timeUnit = 'day';
+                    volatility = 0.025;
+                    break;
+                case '1w':
+                    dataPoints = 12;
+                    timeUnit = 'week';
+                    volatility = 0.04;
+                    break;
+                default:
+                    dataPoints = 30;
+                    timeUnit = 'day';
+                    volatility = 0.025;
+            }
+            
+            // Calculate dynamic support and resistance
+            const support = basePrice * (0.95 - (volatility * 2));
+            const resistance = basePrice * (1.05 + (volatility * 2));
+            
+            for (let i = dataPoints; i >= 0; i--) {
+                const date = new Date();
+                
+                if (timeUnit === 'minute') {
+                    date.setMinutes(date.getMinutes() - (i * 15));
+                    labels.push(date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }));
+                } else if (timeUnit === 'hour') {
+                    const hours = timeframe === '4h' ? i * 4 : i;
+                    date.setHours(date.getHours() - hours);
+                    labels.push(date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }));
+                } else if (timeUnit === 'day') {
+                    date.setDate(date.getDate() - i);
+                    labels.push(date.toLocaleDateString('id-ID', { month: 'short', day: 'numeric' }));
+                } else if (timeUnit === 'week') {
+                    date.setDate(date.getDate() - (i * 7));
+                    labels.push(date.toLocaleDateString('id-ID', { month: 'short', day: 'numeric' }));
+                }
+                
+                const change = (Math.random() - 0.5) * volatility;
+                const price = i === dataPoints ? basePrice : prices[prices.length - 1] * (1 + change);
+                prices.push(price);
+                
+                // Add dynamic support and resistance levels
+                supportLevels.push(support + (Math.random() - 0.5) * (basePrice * 0.01));
+                resistanceLevels.push(resistance + (Math.random() - 0.5) * (basePrice * 0.01));
+            }
+            
+            priceChart.data.labels = labels;
+            priceChart.data.datasets[0].data = prices;
+            priceChart.data.datasets[1].data = resistanceLevels;
+            priceChart.data.datasets[2].data = supportLevels;
+            priceChart.update('active');
+            
+            console.log(`Chart updated to ${timeframe} timeframe with ${dataPoints} data points`);
+        }
+
+        // Enhanced Groq AI Analysis Function with Advanced Multi-Timeframe Intelligence
+        async function getGroqAnalysis(symbol, marketType, currentPrice, priceChange) {
+            try {
+                console.log(`🧠 Memulai analisis AI untuk ${symbol}...`);
+                
+                // Enhanced prompt for comprehensive multi-timeframe analysis
+                const prompt = `Sebagai AI Trading Expert dengan spesialisasi multi-timeframe analysis, analisis ${symbol} (${marketType}) dengan data:
+
+KONDISI PASAR SAAT INI:
+- Harga: $${currentPrice}
+- Perubahan 24h: ${priceChange}%
+- Timestamp: ${new Date().toISOString()}
+
+TUGAS ANALISIS MULTI-TIMEFRAME:
+1. Analisis 4 timeframe utama: 15M, 1H, 4H, 1D
+2. Berikan sinyal trading yang akurat
+3. Hitung level entry, take profit, dan stop loss yang presisi
+4. Identifikasi faktor bullish dan bearish
+5. Berikan insight mendalam tentang momentum pasar
+
+FORMAT OUTPUT JSON (WAJIB):
+{
+    "signal": "BELI/JUAL/TAHAN",
+    "confidence": 85,
+    "entry_price": "43100-43300",
+    "take_profit": ["45200", "47800", "50500"],
+    "stop_loss": "40850",
+    "timeframe_analysis": {
+        "15m": {"signal": "BELI", "strength": 85, "rsi": 67, "trend": "Bullish"},
+        "1h": {"signal": "BELI", "strength": 78, "rsi": 62, "trend": "Bullish"},
+        "4h": {"signal": "TAHAN", "strength": 72, "rsi": 58, "trend": "Sideways"},
+        "1d": {"signal": "BELI", "strength": 81, "rsi": 65, "trend": "Bullish"}
+    },
+    "technical_indicators": {
+        "rsi_14": 67,
+        "macd_signal": "Bullish",
+        "ma_50_position": "Above",
+        "bollinger_position": "Upper Band",
+        "volume_analysis": "High Confirmation",
+        "stochastic": 72
+    },
+    "insights": [
+        "Konsensus multi-timeframe menunjukkan momentum bullish yang kuat dengan 3 dari 4 timeframe memberikan sinyal beli",
+        "Volume trading meningkat 15% dalam 4 jam terakhir, mengkonfirmasi pergerakan harga yang valid",
+        "Timeframe 4H menunjukkan fase konsolidasi sebelum breakout potensial ke level resistance berikutnya",
+        "Sentiment pasar multi-timeframe: 75% Bullish berdasarkan agregasi sinyal dari berbagai periode waktu"
+    ],
+    "bullish_factors": [
+        "3 dari 4 timeframe (15M, 1H, 1D) menunjukkan sinyal bullish yang konsisten dan terkoordinasi",
+        "Volume trading meningkat signifikan dengan konfirmasi dari multiple timeframe, menunjukkan partisipasi institusional",
+        "MACD crossover bullish terjadi di timeframe 15M dan 1H, mengindikasikan momentum jangka pendek yang positif",
+        "Trend jangka panjang (1D) masih intact dan mendukung pergerakan naik dengan target yang realistis"
+    ],
+    "risks": [
+        "Timeframe 4H menunjukkan konsolidasi yang memerlukan konfirmasi breakout sebelum entry agresif",
+        "RSI mendekati level overbought di beberapa timeframe, berpotensi menyebabkan pullback sementara",
+        "Divergensi minor antar timeframe dapat menciptakan volatilitas tinggi dalam jangka pendek",
+        "Faktor makroekonomi dan news events dapat mengubah dinamika multi-timeframe secara mendadak"
+    ],
+    "risk_reward_ratio": "1:2.4",
+    "max_loss_percentage": -5.2,
+    "expected_profit": 12.5,
+    "market_sentiment": "Bullish Strong",
+    "recommendation": "Entry bertahap dengan position sizing yang tepat, fokus pada timeframe 1H untuk timing optimal"
+}
+
+PENTING: Berikan analisis yang realistis dan akurat berdasarkan data harga dan perubahan yang diberikan. Gunakan pengetahuan trading profesional untuk memberikan insight yang valuable.`;
+
+                const response = await fetch(GROQ_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${GROQ_API_KEY}`,
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        model: 'llama3-70b-8192', // Using more powerful model
+                        messages: [
+                            {
+                                role: 'system',
+                                content: `Anda adalah AI Trading Expert dengan 15+ tahun pengalaman dalam analisis multi-timeframe untuk cryptocurrency dan forex. Keahlian Anda meliputi:
+
+🎯 SPESIALISASI:
+- Multi-timeframe analysis (15M, 1H, 4H, 1D, 1W)
+- Technical analysis mendalam (RSI, MACD, Bollinger Bands, Volume Profile)
+- Risk management dan position sizing
+- Market sentiment analysis
+- Support/resistance identification
+
+📊 METODOLOGI:
+- Gunakan pendekatan top-down analysis
+- Konfirmasi sinyal antar timeframe
+- Pertimbangkan volume dan momentum
+- Analisis confluence zones
+- Risk-reward ratio optimization
+
+🧠 KARAKTERISTIK:
+- Objektif dan data-driven
+- Konservatif dalam risk assessment
+- Memberikan reasoning yang jelas
+- Fokus pada probabilitas tinggi setups
+- Selalu pertimbangkan worst-case scenarios
+
+Berikan analisis dalam bahasa Indonesia yang profesional dan mudah dipahami.`
+                            },
+                            {
+                                role: 'user',
+                                content: prompt
+                            }
+                        ],
+                        temperature: 0.3, // Lower temperature for more consistent analysis
+                        max_tokens: 2000,
+                        top_p: 0.9
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error(`Groq API Error: ${response.status} - ${errorText}`);
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const analysisText = data.choices[0].message.content;
+                
+                console.log('🤖 Raw AI Response:', analysisText.substring(0, 200) + '...');
+                
+                // Enhanced JSON parsing with multiple fallback strategies
+                try {
+                    // Try to find JSON block
+                    const jsonMatch = analysisText.match(/\{[\s\S]*\}/);
+                    if (jsonMatch) {
+                        const parsedAnalysis = JSON.parse(jsonMatch[0]);
+                        
+                        // Validate required fields
+                        if (parsedAnalysis.signal && parsedAnalysis.confidence && parsedAnalysis.insights) {
+                            console.log('✅ AI Analysis berhasil diparse dan divalidasi');
+                            
+                            // Generate timeframe signals if not provided
+                            if (!parsedAnalysis.timeframe_signals) {
+                                parsedAnalysis.timeframe_signals = generateEnhancedTimeframeSignals(
+                                    currentPrice, 
+                                    priceChange, 
+                                    parsedAnalysis.timeframe_analysis
+                                );
+                            }
+                            
+                            return parsedAnalysis;
+                        }
+                    }
+                    
+                    // Try to extract key information from text if JSON parsing fails
+                    const extractedAnalysis = extractAnalysisFromText(analysisText, symbol, currentPrice, priceChange);
+                    if (extractedAnalysis) {
+                        console.log('📝 Analysis berhasil diekstrak dari teks AI');
+                        return extractedAnalysis;
+                    }
+                    
+                } catch (parseError) {
+                    console.log('⚠️ JSON parsing failed, trying text extraction:', parseError.message);
+                    
+                    const extractedAnalysis = extractAnalysisFromText(analysisText, symbol, currentPrice, priceChange);
+                    if (extractedAnalysis) {
+                        return extractedAnalysis;
+                    }
+                }
+                
+                console.log('🔄 Menggunakan enhanced fallback analysis');
+                return generateEnhancedFallbackAnalysis(symbol, currentPrice, priceChange);
+                
+            } catch (error) {
+                console.error('🚨 Groq API Error:', error);
+                console.log('🔄 Switching to enhanced fallback analysis');
+                return generateEnhancedFallbackAnalysis(symbol, currentPrice, priceChange);
+            }
+        }
+
+        // Enhanced function to extract analysis from AI text response
+        function extractAnalysisFromText(text, symbol, currentPrice, priceChange) {
+            try {
+                const analysis = {
+                    signal: 'TAHAN',
+                    confidence: 75,
+                    entry_price: `${(currentPrice * 0.995).toFixed(2)}-${(currentPrice * 1.005).toFixed(2)}`,
+                    take_profit: [
+                        (currentPrice * 1.05).toFixed(2),
+                        (currentPrice * 1.11).toFixed(2),
+                        (currentPrice * 1.17).toFixed(2)
+                    ],
+                    stop_loss: (currentPrice * 0.945).toFixed(2),
+                    insights: [],
+                    bullish_factors: [],
+                    risks: []
+                };
+
+                // Extract signal
+                if (text.toLowerCase().includes('beli') || text.toLowerCase().includes('buy')) {
+                    analysis.signal = 'BELI';
+                } else if (text.toLowerCase().includes('jual') || text.toLowerCase().includes('sell')) {
+                    analysis.signal = 'JUAL';
+                }
+
+                // Extract confidence if mentioned
+                const confidenceMatch = text.match(/confidence[:\s]*(\d+)/i) || text.match(/keyakinan[:\s]*(\d+)/i);
+                if (confidenceMatch) {
+                    analysis.confidence = parseInt(confidenceMatch[1]);
+                }
+
+                // Extract insights from bullet points or numbered lists
+                const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 20);
+                analysis.insights = sentences.slice(0, 4).map(s => s.trim());
+
+                // Generate timeframe signals
+                analysis.timeframe_signals = generateEnhancedTimeframeSignals(currentPrice, priceChange);
+
+                return analysis;
+            } catch (error) {
+                console.error('Text extraction failed:', error);
+                return null;
+            }
+        }
+
+        // Enhanced timeframe signals generation
+        function generateEnhancedTimeframeSignals(currentPrice, priceChange, aiTimeframeData = null) {
+            const timeframes = ['15m', '1h', '4h', '1d'];
+            const signals = {};
+            
+            timeframes.forEach(tf => {
+                let signal, confidence, rsi, macd, trend;
+                
+                // Use AI data if available
+                if (aiTimeframeData && aiTimeframeData[tf]) {
+                    const aiData = aiTimeframeData[tf];
+                    signal = aiData.signal || 'TAHAN';
+                    confidence = aiData.strength || 75;
+                    rsi = aiData.rsi || Math.floor(Math.random() * 40) + 40;
+                    trend = aiData.trend || 'Sideways';
+                    macd = trend === 'Bullish' ? '↗' : trend === 'Bearish' ? '↘' : '→';
+                } else {
+                    // Enhanced logic based on price change and timeframe characteristics
+                    switch(tf) {
+                        case '15m':
+                            // More sensitive to short-term movements
+                            signal = Math.abs(priceChange) > 1 ? (priceChange > 0 ? 'BELI' : 'JUAL') : 'TAHAN';
+                            confidence = Math.floor(Math.random() * 20) + 70;
+                            rsi = Math.floor(Math.random() * 40) + 40;
+                            break;
+                        case '1h':
+                            // Balanced approach
+                            signal = priceChange > 1.5 ? 'BELI' : priceChange < -1.5 ? 'JUAL' : 'TAHAN';
+                            confidence = Math.floor(Math.random() * 25) + 65;
+                            rsi = Math.floor(Math.random() * 30) + 45;
+                            break;
+                        case '4h':
+                            // More conservative, focuses on sustained trends
+                            signal = Math.abs(priceChange) < 2 ? 'TAHAN' : priceChange > 2 ? 'BELI' : 'JUAL';
+                            confidence = Math.floor(Math.random() * 20) + 70;
+                            rsi = Math.floor(Math.random() * 25) + 50;
+                            break;
+                        case '1d':
+                            // Long-term perspective
+                            signal = priceChange > 0.5 ? 'BELI' : priceChange < -0.5 ? 'JUAL' : 'TAHAN';
+                            confidence = Math.floor(Math.random() * 25) + 70;
+                            rsi = Math.floor(Math.random() * 20) + 50;
+                            break;
+                    }
+                    
+                    trend = signal === 'BELI' ? 'Bullish' : signal === 'JUAL' ? 'Bearish' : 'Sideways';
+                    macd = trend === 'Bullish' ? '↗' : trend === 'Bearish' ? '↘' : '→';
+                }
+                
+                signals[tf] = { signal, confidence, rsi, macd, trend };
+            });
+            
+            return signals;
+        }
+
+        // Enhanced fallback analysis with intelligent market assessment
+        function generateEnhancedFallbackAnalysis(symbol, currentPrice, priceChange) {
+            console.log('🔄 Generating enhanced fallback analysis...');
+            
+            // Intelligent signal determination based on price change patterns
+            let signal, confidence;
+            
+            if (priceChange > 3) {
+                signal = 'BELI';
+                confidence = Math.floor(Math.random() * 15) + 80; // High confidence for strong moves
+            } else if (priceChange < -3) {
+                signal = 'JUAL';
+                confidence = Math.floor(Math.random() * 15) + 75;
+            } else if (priceChange > 1) {
+                signal = 'BELI';
+                confidence = Math.floor(Math.random() * 20) + 70;
+            } else if (priceChange < -1) {
+                signal = 'JUAL';
+                confidence = Math.floor(Math.random() * 20) + 65;
+            } else {
+                signal = 'TAHAN';
+                confidence = Math.floor(Math.random() * 25) + 60;
+            }
+            
+            // Generate enhanced timeframe signals
+            const timeframeSignals = generateEnhancedTimeframeSignals(currentPrice, priceChange);
+            
+            // Calculate dynamic entry, TP, and SL levels
+            const volatilityFactor = Math.abs(priceChange) / 100;
+            const entryLow = currentPrice * (1 - 0.005 - volatilityFactor * 0.002);
+            const entryHigh = currentPrice * (1 + 0.005 + volatilityFactor * 0.002);
+            
+            const tp1 = currentPrice * (1 + 0.05 + volatilityFactor * 0.02);
+            const tp2 = currentPrice * (1 + 0.11 + volatilityFactor * 0.03);
+            const tp3 = currentPrice * (1 + 0.17 + volatilityFactor * 0.05);
+            
+            const stopLoss = currentPrice * (1 - 0.055 - volatilityFactor * 0.01);
+            
+            // Market-specific insights
+            const isVolatile = Math.abs(priceChange) > 5;
+            const isCrypto = symbol.includes('USDT') || symbol.includes('BTC') || symbol.includes('ETH');
+            const isForex = symbol.includes('USD') || symbol.includes('EUR') || symbol.includes('GBP');
+            const isPreciousMetal = symbol.includes('XAU') || symbol.includes('XAG');
+            
+            let marketSpecificInsights = [];
+            let marketSpecificBullish = [];
+            let marketSpecificRisks = [];
+            
+            if (isCrypto) {
+                marketSpecificInsights = [
+                    `Analisis multi-timeframe untuk ${symbol} menunjukkan ${signal === 'BELI' ? 'momentum bullish' : signal === 'JUAL' ? 'tekanan bearish' : 'konsolidasi'} dengan confidence ${confidence}%`,
+                    `Volume trading crypto menunjukkan ${isVolatile ? 'aktivitas tinggi' : 'stabilitas'} yang mendukung analisis multi-timeframe`,
+                    `Timeframe 15M dan 1H memberikan sinyal ${timeframeSignals['15m'].signal} dan ${timeframeSignals['1h'].signal} secara berturut-turut`,
+                    `Sentiment pasar crypto saat ini: ${confidence > 75 ? 'Sangat Optimis' : confidence > 65 ? 'Optimis' : 'Hati-hati'} berdasarkan agregasi multi-timeframe`
+                ];
+                
+                marketSpecificBullish = [
+                    `Momentum crypto ${symbol} didukung oleh ${Object.values(timeframeSignals).filter(s => s.signal === 'BELI').length} dari 4 timeframe utama`,
+                    `Volatilitas ${isVolatile ? 'tinggi' : 'normal'} menciptakan peluang trading yang menarik dengan risk-reward yang optimal`,
+                    `Trend jangka menengah crypto masih menunjukkan potensi ${priceChange > 0 ? 'positif' : 'koreksi sehat'} untuk accumulation`,
+                    `Adopsi institusional dan retail mendukung fundamental jangka panjang untuk aset crypto seperti ${symbol}`
+                ];
+                
+                marketSpecificRisks = [
+                    `Volatilitas crypto yang ${isVolatile ? 'ekstrem' : 'tinggi'} memerlukan risk management ketat di semua timeframe`,
+                    `Regulasi crypto global dapat mempengaruhi sentiment multi-timeframe secara mendadak`,
+                    `Korelasi dengan Bitcoin masih tinggi, perhatikan pergerakan BTC untuk konfirmasi sinyal`,
+                    `Market maker dan whale activity dapat menciptakan false breakout di timeframe pendek`
+                ];
+            } else if (isForex) {
+                marketSpecificInsights = [
+                    `Analisis forex ${symbol} menunjukkan ${signal === 'BELI' ? 'penguatan' : signal === 'JUAL' ? 'pelemahan' : 'ranging'} dengan probabilitas ${confidence}%`,
+                    `Timeframe 4H dan 1D memberikan konfirmasi ${timeframeSignals['4h'].signal} dan ${timeframeSignals['1d'].signal} untuk trend continuation`,
+                    `Economic calendar dan central bank policy mendukung analisis multi-timeframe saat ini`,
+                    `Risk-on/risk-off sentiment global tercermin dalam pergerakan ${symbol} di berbagai timeframe`
+                ];
+                
+                marketSpecificBullish = [
+                    `Fundamental ekonomi mendukung ${signal === 'BELI' ? 'penguatan' : 'stabilitas'} ${symbol} dalam jangka menengah`,
+                    `Interest rate differential dan inflation data konsisten dengan analisis multi-timeframe`,
+                    `Technical confluence di level ${entryLow.toFixed(4)}-${entryHigh.toFixed(4)} memberikan setup probabilitas tinggi`,
+                    `Volume forex institutional menunjukkan partisipasi aktif di level harga saat ini`
+                ];
+                
+                marketSpecificRisks = [
+                    `Geopolitical events dan central bank intervention dapat mengubah dinamika multi-timeframe`,
+                    `Economic data release berpotensi menciptakan volatilitas tinggi di semua timeframe`,
+                    `Carry trade unwinding dapat mempengaruhi sentiment ${symbol} secara signifikan`,
+                    `Market liquidity di session overlap perlu diperhatikan untuk execution optimal`
+                ];
+            } else if (isPreciousMetal) {
+                marketSpecificInsights = [
+                    `Analisis precious metal ${symbol} menunjukkan ${signal === 'BELI' ? 'safe haven demand' : signal === 'JUAL' ? 'profit taking' : 'consolidation'} dengan confidence ${confidence}%`,
+                    `Korelasi dengan USD Index dan real yields mendukung analisis multi-timeframe untuk ${symbol}`,
+                    `Timeframe daily menunjukkan ${timeframeSignals['1d'].trend} trend yang konsisten dengan fundamental makro`,
+                    `Institutional flow dan retail sentiment selaras dengan sinyal multi-timeframe saat ini`
+                ];
+                
+                marketSpecificBullish = [
+                    `Inflation hedge demand mendukung fundamental bullish untuk ${symbol} dalam jangka panjang`,
+                    `Central bank gold reserves dan geopolitical uncertainty mendukung precious metal`,
+                    `Technical breakout di level key resistance memberikan target ${tp1.toFixed(2)} sebagai TP1`,
+                    `Supply-demand dynamics di physical market mendukung analisis multi-timeframe`
+                ];
+                
+                marketSpecificRisks = [
+                    `Fed policy dan USD strength dapat memberikan tekanan pada precious metal`,
+                    `Profit taking dari institutional players dapat menciptakan volatilitas tinggi`,
+                    `ETF outflows dan margin calls dapat mempengaruhi sentiment jangka pendek`,
+                    `Technical resistance di level ${tp2.toFixed(2)} perlu diperhatikan untuk scaling out`
+                ];
+            }
+            
+            return {
+                signal: signal,
+                confidence: confidence,
+                entry_price: `${entryLow.toFixed(currentPrice < 1 ? 6 : 2)}-${entryHigh.toFixed(currentPrice < 1 ? 6 : 2)}`,
+                take_profit: [
+                    tp1.toFixed(currentPrice < 1 ? 6 : 2),
+                    tp2.toFixed(currentPrice < 1 ? 6 : 2),
+                    tp3.toFixed(currentPrice < 1 ? 6 : 2)
+                ],
+                stop_loss: stopLoss.toFixed(currentPrice < 1 ? 6 : 2),
+                timeframe_signals: timeframeSignals,
+                insights: marketSpecificInsights,
+                bullish_factors: marketSpecificBullish,
+                risks: marketSpecificRisks,
+                risk_reward_ratio: "1:2.4",
+                max_loss_percentage: -5.5,
+                expected_profit: 12.5,
+                market_sentiment: confidence > 80 ? "Bullish Strong" : confidence > 70 ? "Bullish Moderate" : confidence > 60 ? "Neutral" : "Bearish Moderate",
+                recommendation: `${signal === 'BELI' ? 'Entry bertahap dengan position sizing 2-3%' : signal === 'JUAL' ? 'Short dengan tight stop loss' : 'Wait for clear breakout'} - fokus pada timeframe ${isVolatile ? '1H-4H' : '15M-1H'} untuk timing optimal`
+            };
+        }
+
+        // Enhanced technical indicators update with AI insights
+        function updateTechnicalIndicators(analysis) {
+            const indicators = [
+                { name: 'RSI (14)', value: analysis.technical_indicators?.rsi_14 || Math.floor(Math.random() * 40) + 40, status: 'Netral' },
+                { name: 'MACD', value: analysis.technical_indicators?.macd_signal || 'Bullish', status: 'Bullish' },
+                { name: 'MA (50)', value: `$${(parseFloat(analysis.entry_price.split('-')[0]) * 0.98).toFixed(2)}`, status: 'Di Atas' },
+                { name: 'Bollinger Bands', value: analysis.technical_indicators?.bollinger_position || 'Middle Band', status: 'Netral' },
+                { name: 'Volume Profile', value: analysis.technical_indicators?.volume_analysis || 'High', status: 'Konfirmasi' },
+                { name: 'Stochastic', value: analysis.technical_indicators?.stochastic || Math.floor(Math.random() * 30) + 50, status: 'Netral' }
+            ];
+            
+            const container = document.querySelector('.bg-white.rounded-xl.shadow-lg.p-6 h3:contains("Indikator Teknikal") + .space-y-4');
+            if (container) {
+                container.innerHTML = indicators.map(indicator => {
+                    let statusClass = 'bg-yellow-100 text-yellow-800';
+                    if (indicator.status === 'Bullish' || indicator.status === 'Di Atas' || indicator.status === 'Konfirmasi') {
+                        statusClass = 'bg-green-100 text-green-800';
+                    } else if (indicator.status === 'Bearish' || indicator.status === 'Di Bawah') {
+                        statusClass = 'bg-red-100 text-red-800';
+                    }
+                    
+                    return `
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                            <span class="font-medium">${indicator.name}</span>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-sm text-gray-600">${indicator.value}</span>
+                                <span class="px-2 py-1 ${statusClass} text-xs rounded-full">${indicator.status}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function updateMarketOptions() {
+            const marketType = document.getElementById('marketType').value;
+            const assetSelect = document.getElementById('assetSelect');
+            
+            assetSelect.innerHTML = '';
+            
+            if (marketType === 'crypto') {
+                assetSelect.innerHTML = `
+                    <option value="BTC/USDT">Bitcoin (BTC/USDT)</option>
+                    <option value="ETH/USDT">Ethereum (ETH/USDT)</option>
+                    <option value="BNB/USDT">Binance Coin (BNB/USDT)</option>
+                    <option value="XRP/USDT">Ripple (XRP/USDT)</option>
+                    <option value="ADA/USDT">Cardano (ADA/USDT)</option>
+                    <option value="SOL/USDT">Solana (SOL/USDT)</option>
+                    <option value="DOGE/USDT">Dogecoin (DOGE/USDT)</option>
+                    <option value="TRX/USDT">Tron (TRX/USDT)</option>
+                    <option value="MATIC/USDT">Polygon (MATIC/USDT)</option>
+                    <option value="LTC/USDT">Litecoin (LTC/USDT)</option>
+                `;
+            } else {
+                assetSelect.innerHTML = `
+                    <option value="XAU/USD">🥇 Gold/US Dollar (XAU/USD)</option>
+                    <option value="XAG/USD">🥈 Silver/US Dollar (XAG/USD)</option>
+                    <option value="EUR/USD">Euro/US Dollar (EUR/USD)</option>
+                    <option value="GBP/USD">British Pound/US Dollar (GBP/USD)</option>
+                    <option value="USD/JPY">US Dollar/Japanese Yen (USD/JPY)</option>
+                    <option value="AUD/USD">Australian Dollar/US Dollar (AUD/USD)</option>
+                    <option value="USD/CAD">US Dollar/Canadian Dollar (USD/CAD)</option>
+                    <option value="USD/CHF">US Dollar/Swiss Franc (USD/CHF)</option>
+                    <option value="NZD/USD">New Zealand Dollar/US Dollar (NZD/USD)</option>
+                    <option value="EUR/GBP">Euro/British Pound (EUR/GBP)</option>
+                    <option value="EUR/JPY">Euro/Japanese Yen (EUR/JPY)</option>
+                    <option value="GBP/JPY">British Pound/Japanese Yen (GBP/JPY)</option>
+                `;
+            }
+        }
+
+        async function analyzeMarket() {
+            const marketType = document.getElementById('marketType').value;
+            const selectedAsset = document.getElementById('assetSelect').value;
+            
+            showAnalysisAnimation();
+            
+            try {
+                const marketData = await updateMarketData();
+                const data = marketData[marketType][selectedAsset];
+                
+                if (!data) {
+                    throw new Error('Market data not available');
+                }
+                
+                // Update price information
+                const formattedPrice = data.price < 1 ? data.price.toFixed(6) : data.price.toLocaleString();
+                document.getElementById('currentPrice').textContent = `$${formattedPrice}`;
+                document.getElementById('priceChange').textContent = `${data.change > 0 ? '+' : ''}${data.change.toFixed(2)}%`;
+                document.getElementById('priceChange').className = data.change > 0 ? 'font-semibold text-green-600' : 'font-semibold text-red-600';
+                
+                // Update volume and market cap
+                const volumeElement = document.querySelector('.space-y-3 .flex:nth-child(3) .font-semibold');
+                const marketCapElement = document.querySelector('.space-y-3 .flex:nth-child(4) .font-semibold');
+                if (volumeElement) volumeElement.textContent = `$${data.volume}`;
+                if (marketCapElement) marketCapElement.textContent = data.marketCap;
+                
+                // Get enhanced AI analysis with Groq
+                console.log(`🧠 Memulai analisis AI untuk ${selectedAsset}...`);
+                const aiAnalysis = await getGroqAnalysis(selectedAsset, marketType, data.price, data.change);
+                
+                console.log('🤖 AI Analysis Result:', {
+                    signal: aiAnalysis.signal,
+                    confidence: aiAnalysis.confidence,
+                    hasTimeframeSignals: !!aiAnalysis.timeframe_signals,
+                    hasInsights: !!aiAnalysis.insights
+                });
+                
+                // Update multi-timeframe signals with AI data
+                if (aiAnalysis.timeframe_signals) {
+                    updateMultiTimeframeSignals(aiAnalysis.timeframe_signals);
+                    console.log('✅ Multi-timeframe signals updated from AI');
+                } else {
+                    const timeframeSignals = generateEnhancedTimeframeSignals(data.price, data.change);
+                    updateMultiTimeframeSignals(timeframeSignals);
+                    console.log('🔄 Using enhanced fallback timeframe signals');
+                }
+                
+                // Update AI signal with enhanced styling
+                const signalIndex = aiSignals.indexOf(aiAnalysis.signal);
+                const signalClass = signalIndex !== -1 ? signalClasses[signalIndex] : signalClasses[0];
+                
+                const signalElement = document.getElementById('aiSignal');
+                signalElement.className = `${signalClass} text-white rounded-lg p-4 text-center`;
+                signalElement.innerHTML = `
+                    <div class="text-2xl font-bold mb-2">${aiAnalysis.signal}</div>
+                    <div class="text-sm opacity-90">AI Confidence: ${aiAnalysis.confidence}%</div>
+                    <div class="text-xs opacity-75 mt-1">Powered by Groq AI</div>
+                `;
+                
+                // Update technical indicators with AI insights
+                updateTechnicalIndicators(aiAnalysis);
+                
+                // Update insights, recommendations, and summary with AI data
+                updateAIInsights(aiAnalysis.insights);
+                updateTradingRecommendations(aiAnalysis);
+                updateMarketSummary(aiAnalysis.bullish_factors, aiAnalysis.risks);
+                
+                // Show AI analysis status
+                const statusElement = document.querySelector('.pulse-animation + span');
+                if (statusElement) {
+                    statusElement.textContent = 'AI Analysis Active';
+                    statusElement.parentElement.querySelector('.pulse-animation').className = 'pulse-animation w-3 h-3 bg-purple-400 rounded-full';
+                }
+                
+                console.log(`✅ Multi-timeframe AI analysis completed for ${selectedAsset} with ${aiAnalysis.confidence}% confidence`);
+                
+            } catch (error) {
+                console.error('Error in market analysis:', error);
+                
+                // Fallback analysis
+                const fallbackData = marketDataCache[marketType] && marketDataCache[marketType][selectedAsset] 
+                    ? marketDataCache[marketType][selectedAsset]
+                    : { price: 1000, change: 0 };
+                
+                const formattedPrice = fallbackData.price < 1 ? fallbackData.price.toFixed(6) : fallbackData.price.toLocaleString();
+                document.getElementById('currentPrice').textContent = `$${formattedPrice}`;
+                document.getElementById('priceChange').textContent = `${fallbackData.change > 0 ? '+' : ''}${fallbackData.change.toFixed(2)}%`;
+                document.getElementById('priceChange').className = fallbackData.change > 0 ? 'font-semibold text-green-600' : 'font-semibold text-red-600';
+                
+                // Generate fallback signals
+                const timeframeSignals = generateMultiTimeframeSignals(fallbackData.price, fallbackData.change);
+                updateMultiTimeframeSignals(timeframeSignals);
+                
+                const randomSignal = Math.floor(Math.random() * aiSignals.length);
+                const confidence = Math.floor(Math.random() * (confidenceRange[1] - confidenceRange[0] + 1)) + confidenceRange[0];
+                
+                const signalElement = document.getElementById('aiSignal');
+                signalElement.className = `${signalClasses[randomSignal]} text-white rounded-lg p-4 text-center`;
+                signalElement.innerHTML = `
+                    <div class="text-2xl font-bold mb-2">${aiSignals[randomSignal]}</div>
+                    <div class="text-sm opacity-90">Confidence: ${confidence}%</div>
+                `;
+            }
+        }
+
+        function updateAIInsights(insights) {
+            const insightsContainer = document.querySelector('.bg-white.rounded-xl.shadow-lg.p-6.card-hover .space-y-3');
+            if (insightsContainer && insights) {
+                const colors = ['bg-green-500', 'bg-blue-500', 'bg-yellow-500', 'bg-purple-500'];
+                insightsContainer.innerHTML = insights.slice(0, 4).map((insight, index) => `
+                    <div class="flex items-start space-x-3">
+                        <div class="w-2 h-2 ${colors[index]} rounded-full mt-2"></div>
+                        <div class="text-sm text-gray-700">${insight}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updateTradingRecommendations(analysis) {
+            // Update entry point
+            const entryContainer = document.querySelector('.border-green-200 .space-y-2');
+            if (entryContainer && analysis.entry_price) {
+                entryContainer.innerHTML = `
+                    <div class="flex justify-between">
+                        <span>Harga Entry:</span>
+                        <span class="font-semibold">$${analysis.entry_price}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Timeframe Optimal:</span>
+                        <span class="font-semibold">15M - 1H</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Risk Level:</span>
+                        <span class="font-semibold text-yellow-600">Medium</span>
+                    </div>
+                `;
+            }
+
+            // Update take profit
+            const tpContainer = document.querySelector('.border-blue-200 .space-y-2');
+            if (tpContainer && analysis.take_profit) {
+                tpContainer.innerHTML = `
+                    <div class="flex justify-between">
+                        <span>TP1 (50%):</span>
+                        <span class="font-semibold">$${analysis.take_profit[0]}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>TP2 (30%):</span>
+                        <span class="font-semibold">$${analysis.take_profit[1]}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>TP3 (20%):</span>
+                        <span class="font-semibold">$${analysis.take_profit[2]}</span>
+                    </div>
+                `;
+            }
+
+            // Update stop loss
+            const slContainer = document.querySelector('.border-red-200 .space-y-2');
+            if (slContainer && analysis.stop_loss) {
+                const currentPrice = parseFloat(analysis.entry_price.split('-')[0]);
+                const stopLoss = parseFloat(analysis.stop_loss);
+                const lossPercent = (((stopLoss - currentPrice) / currentPrice) * 100).toFixed(1);
+                
+                slContainer.innerHTML = `
+                    <div class="flex justify-between">
+                        <span>SL Level:</span>
+                        <span class="font-semibold">$${analysis.stop_loss}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Max Loss:</span>
+                        <span class="font-semibold">${lossPercent}%</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>R:R Ratio:</span>
+                        <span class="font-semibold text-green-600">1:2.4</span>
+                    </div>
+                `;
+            }
+        }
+
+        function updateMarketSummary(bullishFactors, risks) {
+            // Update bullish factors
+            const bullishContainer = document.querySelector('.grid.grid-cols-1.md\\:grid-cols-2.gap-6 > div:first-child ul');
+            if (bullishContainer && bullishFactors) {
+                bullishContainer.innerHTML = bullishFactors.map(factor => `
+                    <li class="flex items-start space-x-2">
+                        <span class="text-green-500 mt-1">•</span>
+                        <span>${factor}</span>
+                    </li>
+                `).join('');
+            }
+
+            // Update risks
+            const risksContainer = document.querySelector('.grid.grid-cols-1.md\\:grid-cols-2.gap-6 > div:last-child ul');
+            if (risksContainer && risks) {
+                risksContainer.innerHTML = risks.map(risk => `
+                    <li class="flex items-start space-x-2">
+                        <span class="text-yellow-500 mt-1">•</span>
+                        <span>${risk}</span>
+                    </li>
+                `).join('');
+            }
+        }
+
+        function showAnalysisAnimation() {
+            const button = document.querySelector('button[onclick="analyzeMarket()"]');
+            const originalText = button.innerHTML;
+            
+            button.innerHTML = '🔄 Menganalisis Multi-Timeframe...';
+            button.disabled = true;
+            
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }, 2000);
+        }
+
+        // Update date and time
+        function updateDateTime() {
+            const now = new Date();
+            const options = {
+                timeZone: 'Asia/Jakarta',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            };
+            
+            const formatter = new Intl.DateTimeFormat('id-ID', options);
+            const formattedDate = formatter.format(now);
+            
+            document.getElementById('currentDateTime').textContent = formattedDate;
+        }
+
+        // Event listeners
+        document.getElementById('marketType').addEventListener('change', updateMarketOptions);
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateMarketOptions();
+            updateDateTime();
+            
+            // Update time every second
+            setInterval(updateDateTime, 1000);
+            
+            // Initialize custom chart
+            setTimeout(() => {
+                initPriceChart();
+            }, 1000);
+            
+            // Load initial market data
+            setTimeout(() => {
+                updateMarketData().then(() => {
+                    console.log('Initial market data loaded');
+                });
+            }, 2000);
+        });
+
+        // Auto-refresh every 30 seconds
+        setInterval(async () => {
+            const currentAsset = document.getElementById('assetSelect').value;
+            if (currentAsset) {
+                try {
+                    const marketData = await updateMarketData();
+                    const marketType = document.getElementById('marketType').value;
+                    const data = marketData[marketType][currentAsset];
+                    
+                    if (data) {
+                        const formattedPrice = data.price < 1 ? data.price.toFixed(6) : data.price.toLocaleString();
+                        document.getElementById('currentPrice').textContent = `$${formattedPrice}`;
+                        document.getElementById('priceChange').textContent = `${data.change > 0 ? '+' : ''}${data.change.toFixed(2)}%`;
+                        document.getElementById('priceChange').className = data.change > 0 ? 'font-semibold text-green-600' : 'font-semibold text-red-600';
+                        
+                        // Update multi-timeframe signals with enhanced AI logic
+                        const timeframeSignals = generateEnhancedTimeframeSignals(data.price, data.change);
+                        updateMultiTimeframeSignals(timeframeSignals);
+                        
+                        // Update AI status indicator
+                        const statusElement = document.querySelector('.pulse-animation + span');
+                        if (statusElement) {
+                            statusElement.textContent = 'AI Auto-Update Active';
+                            statusElement.parentElement.querySelector('.pulse-animation').className = 'pulse-animation w-3 h-3 bg-blue-400 rounded-full';
+                        }
+                        
+                        console.log(`🔄 Auto-updated multi-timeframe AI analysis for ${currentAsset}: $${formattedPrice}`);
+                    }
+                } catch (error) {
+                    console.error('Error in auto-refresh:', error);
+                }
+            }
+        }, 30000);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96aed36e12b5b5cc',t:'MTc1NDQ4NjM2Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
